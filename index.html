@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+    <title>我的第一个动效H5</title>
+    <style>
+        /* 页面基本样式 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-image: url('./bg.png');
+            background-size: cover; /* 铺满屏幕，不拉伸不变形 */
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        /* 容器用于居中内容 */
+        .container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* title图片样式 - 距离手机屏幕顶部60px（往上移动20px），宽度为手机屏幕的70% */
+        #titleImg {
+            position: absolute;
+            top: 60px; /* 距离手机屏幕顶部60像素（原来80-20=60） */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70vw; /* 宽度为手机屏幕的70% */
+            height: auto;
+            z-index: 1;
+        }
+
+        /* love图片样式 - 距离手机屏幕顶部220px，距离手机最左侧25px */
+        #loveImg {
+            position: absolute;
+            top: 220px;
+            left: 25px;
+            width: 80px; /* 根据实际图片大小调整 */
+            height: auto;
+            z-index: 1;
+        }
+
+        /* machine图片样式 - 距离手机屏幕顶部260像素（往上移动20px），宽度为手机屏幕的90% */
+        #machineImg {
+            position: absolute;
+            top: 260px; /* 距离手机屏幕顶部260像素（原来280-20=260） */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90vw; /* 宽度为手机屏幕的90% */
+            height: auto; /* 高度自动 */
+            max-height: calc(510px * (90vw / 706px)); /* 按比例计算最大高度，确保不超出背景 */
+            z-index: 2;
+        }
+
+        /* button图片样式 - 在machine图片下方65像素（原55+10），尺寸为260*100（缩小一半），不拉伸 */
+        #buttonImg {
+            position: absolute;
+            top: calc(260px + 510px * (90vw / 706px) + 65px); /* machine图片的top + machine图片的实际高度 + 65px（原55+10） */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 260px; /* 固定宽度为260px（原520px的一半） */
+            height: 100px; /* 固定高度为100px（原200px的一半） */
+            z-index: 3;
+            cursor: pointer;
+            object-fit: contain; /* 保持图片比例，不拉伸 */
+        }
+
+        /* tv图片样式 - 距离手机屏幕右边25px（原40-15=25），顶部417px（往上移动20px），宽度为手机屏幕的33%（加大10%） */
+        #tvImg {
+            position: absolute;
+            top: 417px; /* 距离手机屏幕顶部417像素（原来437-20=417） */
+            right: 25px; /* 距离手机屏幕最右侧25像素（原来40-15=25） */
+            width: 33vw; /* 宽度为手机屏幕的33%（原来30%+10%） */
+            height: auto; /* 高度自动按比例缩放 */
+            z-index: 3;
+        }
+        
+        /* 遮罩层样式 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000; /* 设置为#000000 */
+            opacity: 0.7; /* 调整透明度为70% */
+            z-index: 100;
+            display: none;
+        }
+        
+        /* 弹窗图片样式 - 居中显示，设计稿尺寸为612*776（2倍图），宽度不超过屏幕80% */
+        .tanchuang-img {
+            position: fixed;
+            top: 33.33%; /* 屏幕三分之一处 */
+            left: 50%;
+            transform: translate(-50%, -50%); /* 调整为居中对齐 */
+            width: 306px; /* 设计稿尺寸612px的一半（2倍图） */
+            height: auto; /* 高度自适应 */
+            max-width: 80vw; /* 宽度不超过屏幕80% */
+            z-index: 101;
+            display: none;
+        }
+        
+        /* 弹窗按钮图片样式 - 实际显示宽度为手机屏幕的30%，整体尺寸中心放大10%，上移20像素 */
+        .tanchuanganniu-img {
+            position: fixed;
+            width: 33vw; /* 实际显示宽度为手机屏幕的30% + 10% = 33vw */
+            height: auto; /* 高度自适应 */
+            top: calc(33.33% + 50px + 100px - 20px); /* 屏幕三分之一 + 弹窗高度的一半 + anniu高度的一半 - 20px */
+            left: 50%; /* 垂直居中对齐 */
+            transform: translateX(-50%) scale(1.1); /* 水平居中 + 整体尺寸中心放大10% */
+            z-index: 102;
+            display: none;
+        }
+        
+        /* 视频缩略图容器 - 135*135px，圆角30px，带描边 */
+        .video-container {
+            position: fixed;
+            width: 135px; /* 宽度为135px */
+            height: 135px; /* 高度为135px */
+            border-radius: 30px; /* 圆角为30px */
+            z-index: 104;
+            display: none;
+            overflow: hidden; /* 确保图片不超出边界 */
+            border: 4px solid #CCC9FF; /* 4px描边，颜色#CCC9FF */
+        }
+        
+        /* 视频缩略图样式 - 嵌入在圆角矩形中 */
+        .video-thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 保持图片比例，填充整个容器 */
+        }
+        
+        /* 播放按钮样式 - 位于视频缩略图中心，缩小50% */
+        .play-button {
+            position: absolute;
+            width: 51px; /* 原尺寸102px缩小50% */
+            height: 51px; /* 原尺寸102px缩小50% */
+            z-index: 105;
+            display: none;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* 居中定位 */
+        }
+        
+        /* 视频标题样式 - 位于缩略图下方20像素，屏幕居中对齐 */
+        .video-title {
+            position: fixed;
+            font-family: PingFang SC, "Microsoft YaHei", sans-serif; /* 平方字体 */
+            font-weight: bold; /* 加粗效果 */
+            font-size: 15px; /* 字号15 */
+            color: #383F52; /* 色号#383F52 */
+            z-index: 106;
+            display: none;
+            text-align: center; /* 文字居中 */
+            white-space: nowrap; /* 不换行 */
+            overflow: hidden; /* 超出部分隐藏 */
+            text-overflow: ellipsis; /* 超出部分显示省略号 */
+            max-width: 135px; /* 与视频缩略图同宽 */
+        }
+        
+        /* 分享弹窗样式 */
+        .share-modal {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #f5f5f5;
+            border-radius: 15px 15px 0 0;
+            z-index: 1000;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .share-modal.active {
+            transform: translateY(0);
+        }
+        
+        .share-options {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        
+        .share-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .share-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .wechat-friend {
+            background-color: #07c160;
+        }
+        
+        .wechat-moments {
+            background-color: #1AAD19;
+        }
+        
+        .share-label {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .share-cancel {
+            width: 100%;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+        
+        /* 清除视频播放返回后的黑条残留 */
+        video::-webkit-media-controls-overlay-play-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-panel {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-play-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-start-playback-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-fullscreen-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-mute-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-timeline {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-current-time-display {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-time-remaining-display {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-volume-slider {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-seek-back-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-seek-forward-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-fullscreen-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-rewind-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-return-to-realtime-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-toggle-closed-captions-button {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls-volume-slider-container {
+            display: none !important;
+        }
+        
+        video::-webkit-media-controls {
+            display: none !important;
+        }
+        
+        /* 全机型适配样式 */
+        @media screen and (max-width: 320px) {
+            #titleImg {
+                top: 40px;
+                width: 75vw;
+            }
+            
+            #loveImg {
+                top: 180px;
+                left: 15px;
+                width: 70px;
+            }
+            
+            #machineImg {
+                top: 220px;
+                width: 95vw;
+            }
+            
+            #buttonImg {
+                top: calc(220px + 510px * (95vw / 706px) + 65px);
+                width: 240px;
+                height: 90px;
+            }
+            
+            #tvImg {
+                top: 380px;
+                right: 15px;
+                width: 35vw;
+            }
+            
+            .tanchuang-img {
+                width: 270px;
+            }
+            
+            .tanchuanganniu-img {
+                width: 35vw;
+            }
+        }
+        
+        @media screen and (min-width: 321px) and (max-width: 375px) {
+            #titleImg {
+                top: 50px;
+                width: 72vw;
+            }
+            
+            #loveImg {
+                top: 200px;
+                left: 20px;
+                width: 75px;
+            }
+            
+            #machineImg {
+                top: 240px;
+                width: 92vw;
+            }
+            
+            #buttonImg {
+                top: calc(240px + 510px * (92vw / 706px) + 65px);
+                width: 250px;
+                height: 95px;
+            }
+            
+            #tvImg {
+                top: 400px;
+                right: 20px;
+                width: 34vw;
+            }
+            
+            .tanchuang-img {
+                width: 285px;
+            }
+            
+            .tanchuanganniu-img {
+                width: 34vw;
+            }
+        }
+        
+        @media screen and (min-width: 376px) and (max-width: 414px) {
+            #titleImg {
+                top: 55px;
+                width: 71vw;
+            }
+            
+            #loveImg {
+                top: 210px;
+                left: 22px;
+                width: 78px;
+            }
+            
+            #machineImg {
+                top: 250px;
+                width: 91vw;
+            }
+            
+            #buttonImg {
+                top: calc(250px + 510px * (91vw / 706px) + 65px);
+                width: 255px;
+                height: 98px;
+            }
+            
+            #tvImg {
+                top: 410px;
+                right: 22px;
+                width: 33.5vw;
+            }
+            
+            .tanchuang-img {
+                width: 295px;
+            }
+            
+            .tanchuanganniu-img {
+                width: 33.5vw;
+            }
+        }
+        
+        @media screen and (min-width: 415px) and (max-width: 540px) {
+            #titleImg {
+                top: 65px;
+                width: 69vw;
+            }
+            
+            #loveImg {
+                top: 230px;
+                left: 28px;
+                width: 82px;
+            }
+            
+            #machineImg {
+                top: 270px;
+                width: 89vw;
+            }
+            
+            #buttonImg {
+                top: calc(270px + 510px * (89vw / 706px) + 65px);
+                width: 265px;
+                height: 102px;
+            }
+            
+            #tvImg {
+                top: 425px;
+                right: 28px;
+                width: 32.5vw;
+            }
+            
+            .tanchuang-img {
+                width: 310px;
+            }
+            
+            .tanchuanganniu-img {
+                width: 32.5vw;
+            }
+        }
+        
+        @media screen and (min-width: 541px) {
+            #titleImg {
+                top: 70px;
+                width: 68vw;
+            }
+            
+            #loveImg {
+                top: 240px;
+                left: 30px;
+                width: 85px;
+            }
+            
+            #machineImg {
+                top: 280px;
+                width: 88vw;
+            }
+            
+            #buttonImg {
+                top: calc(280px + 510px * (88vw / 706px) + 65px);
+                width: 270px;
+                height: 105px;
+            }
+            
+            #tvImg {
+                top: 435px;
+                right: 30px;
+                width: 32vw;
+            }
+            
+            .tanchuang-img {
+                width: 320px;
+            }
+            
+            .tanchuanganniu-img {
+                width: 32vw;
+            }
+        }
+        
+        /* iPhone X 及以上全面屏适配 */
+        @media only screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) {
+            .container {
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            
+            #titleImg {
+                top: calc(60px + env(safe-area-inset-top));
+            }
+            
+            #loveImg {
+                top: calc(220px + env(safe-area-inset-top));
+            }
+            
+            #machineImg {
+                top: calc(260px + env(safe-area-inset-top));
+            }
+            
+            #buttonImg {
+                top: calc(260px + 510px * (90vw / 706px) + 65px + env(safe-area-inset-top));
+            }
+            
+            #tvImg {
+                top: calc(417px + env(safe-area-inset-top));
+            }
+        }
+        
+        @media only screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) {
+            .container {
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            
+            #titleImg {
+                top: calc(60px + env(safe-area-inset-top));
+            }
+            
+            #loveImg {
+                top: calc(220px + env(safe-area-inset-top));
+            }
+            
+            #machineImg {
+                top: calc(260px + env(safe-area-inset-top));
+            }
+            
+            #buttonImg {
+                top: calc(260px + 510px * (90vw / 706px) + 65px + env(safe-area-inset-top));
+            }
+            
+            #tvImg {
+                top: calc(417px + env(safe-area-inset-top));
+            }
+        }
+        
+        @media only screen and (device-width: 360px) and (device-height: 640px) and (-webkit-device-pixel-ratio: 3) {
+            #titleImg {
+                top: 55px;
+                width: 73vw;
+            }
+            
+            #loveImg {
+                top: 195px;
+                left: 20px;
+                width: 75px;
+            }
+            
+            #machineImg {
+                top: 235px;
+                width: 93vw;
+            }
+            
+            #buttonImg {
+                top: calc(235px + 510px * (93vw / 706px) + 65px);
+                width: 245px;
+                height: 95px;
+            }
+            
+            #tvImg {
+                top: 395px;
+                right: 20px;
+                width: 34vw;
+            }
+        }
+        
+        @media only screen and (device-width: 360px) and (device-height: 760px) and (-webkit-device-pixel-ratio: 3) {
+            #titleImg {
+                top: 58px;
+                width: 72vw;
+            }
+            
+            #loveImg {
+                top: 205px;
+                left: 22px;
+                width: 77px;
+            }
+            
+            #machineImg {
+                top: 245px;
+                width: 92vw;
+            }
+            
+            #buttonImg {
+                top: calc(245px + 510px * (92vw / 706px) + 65px);
+                width: 250px;
+                height: 97px;
+            }
+            
+            #tvImg {
+                top: 405px;
+                right: 22px;
+                width: 33.5vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题图片 -->
+        <img id="titleImg" src="./title.png" alt="title">
+        
+        <!-- love图片 -->
+        <img id="loveImg" src="./love.png" alt="love">
+        
+        <!-- 中央machine图片 -->
+        <img id="machineImg" src="./machine.png" alt="machine">
+        
+        <!-- button图片 -->
+        <img id="buttonImg" src="./button.png" alt="button">
+        
+        <!-- tv图片，固定位置 -->
+        <img id="tvImg" src="./tv.png" alt="tv">
+    </div>
+    
+    <!-- 遮罩层 -->
+    <div id="overlay" class="overlay"></div>
+    
+    <!-- 弹窗图片 -->
+    <img id="tanchuangImg" class="tanchuang-img" src="./tanchuang.png" alt="tanchuang">
+    
+    <!-- 弹窗按钮图片 -->
+    <img id="tanchuanganniuImg" class="tanchuanganniu-img" src="./tanchuanganniu.png" alt="tanchuanganniu">
+    
+    <!-- 视频缩略图容器 -->
+    <div id="videoContainer" class="video-container">
+        <!-- 视频缩略图 -->
+        <img id="videoThumbnail" class="video-thumbnail" alt="video thumbnail" data-video-1="../videos/1.mp4" data-video-2="../videos/2.mp4">
+        <!-- 播放按钮 -->
+        <img id="playButton" class="play-button" src="./bofang.png" alt="play button">
+    </div>
+    
+    <!-- 视频标题 -->
+    <div id="videoTitle" class="video-title"></div>
+    
+    <!-- 分享弹窗 -->
+    <div id="shareModal" class="share-modal">
+        <div class="share-options">
+            <div class="share-option" id="shareFriend">
+                <div class="share-icon wechat-friend">👥</div>
+                <div class="share-label">分享给朋友</div>
+            </div>
+            <div class="share-option" id="shareMoments">
+                <div class="share-icon wechat-moments">📸</div>
+                <div class="share-label">分享到朋友圈</div>
+            </div>
+        </div>
+        <div id="shareCancel" class="share-cancel">取消</div>
+    </div>
+
+    <!-- 引入GSAP库 -->
+    <script src="./node_modules/gsap/dist/gsap.min.js"></script>
+    <script>
+        // 获取元素
+        const tvImg = document.getElementById('tvImg');
+        const loveImg = document.getElementById('loveImg');
+        const buttonImg = document.getElementById('buttonImg');
+        const overlay = document.getElementById('overlay');
+        const tanchuangImg = document.getElementById('tanchuangImg');
+        const tanchuanganniuImg = document.getElementById('tanchuanganniuImg');
+        const videoContainer = document.getElementById('videoContainer');
+        const videoThumbnail = document.getElementById('videoThumbnail');
+        const playButton = document.getElementById('playButton');
+        const videoTitle = document.getElementById('videoTitle');
+        const shareModal = document.getElementById('shareModal');
+        const shareFriend = document.getElementById('shareFriend');
+        const shareMoments = document.getElementById('shareMoments');
+        const shareCancel = document.getElementById('shareCancel');
+        
+        // 视频缩略图数组
+        const videoThumbnails = [
+            './shipin1.png',
+            './shipin2.png',
+            './shipin3.png',
+            './shipin4.png'
+        ];
+        
+        // 视频标题数组（对应视频缩略图）
+        const videoTitles = [
+            '视频标题1',
+            '这是一个比较长的视频标题2',
+            '视频标题3',
+            '视频标题4'
+        ];
+        
+        // tv图片动画 - 缓慢忽大忽小 + 轻微上下移动（加快30%）
+        function animateTv() {
+            // 对tv图片执行持续的缩放和上下移动动画
+            gsap.to(tvImg, {
+                duration: 1.4,                   // 2秒/1.3=1.4秒完成一个循环（加快30%）
+                scale: 1.1,                     // 放大到1.1倍
+                y: -10,                         // 向上移动10px
+                ease: "sine.inOut",
+                yoyo: true,                     // 反向动画
+                repeat: -1,                     // 无限重复
+                transformOrigin: "center center"  // 设置变换中心点
+            });
+            
+            // 同时执行轻微的透明度变化，增加自然感
+            gsap.to(tvImg, {
+                duration: 2.8,                  // 4秒/1.3=2.8秒完成一个循环（加快30%）
+                opacity: 0.9,                   // 轻微降低透明度
+                ease: "sine.inOut",
+                yoyo: true,                     // 反向动画
+                repeat: -1,                     // 无限重复
+                repeatRefresh: true
+            });
+        }
+        
+        // love图片动画 - 上下轻微漂浮效果
+        function animateLove() {
+            gsap.to(loveImg, {
+                duration: 2,                    // 2秒完成一个循环
+                y: -10,                         // 向上移动10px
+                ease: "sine.inOut",
+                yoyo: true,                     // 反向动画
+                repeat: -1,                     // 无限重复
+                transformOrigin: "center center" // 设置变换中心点
+            });
+        }
+        
+        // button图片动画 - 快速缩放，频率加快300%
+        function animateButton() {
+            gsap.to(buttonImg, {
+                duration: 0.25,                   // 0.25秒完成一个循环（原来1秒/4=0.25秒，频率加快300%）
+                scale: 1.05,                    // 放大到105%（较小的缩放幅度）
+                ease: "sine.inOut",             // 平滑缓动效果，避免卡顿
+                yoyo: true,                     // 反向动画
+                repeat: -1,                     // 无限重复
+                transformOrigin: "center center" // 设置变换中心点
+            });
+        }
+        
+        // 弹窗按钮动画 - 缓慢放大缩小效果
+        function animateTanchuanganniu() {
+            gsap.to(tanchuanganniuImg, {
+                duration: 2,                    // 2秒完成一个循环
+                scale: 1.05,                    // 放大到105%
+                ease: "sine.inOut",
+                yoyo: true,                     // 反向动画
+                repeat: -1,                     // 无限重复
+                transformOrigin: "center center" // 设置变换中心点
+            });
+        }
+        
+        // 显示分享弹窗
+        function showShareModal() {
+            shareModal.classList.add('active');
+            overlay.style.display = 'block';
+        }
+        
+        // 隐藏分享弹窗
+        function hideShareModal() {
+            shareModal.classList.remove('active');
+            overlay.style.display = 'none';
+        }
+        
+        // 唤起微信分享
+        function triggerWechatShare(type) {
+            // 模拟微信分享提示
+            alert(`正在尝试唤起微信${type}分享...\n\n请在微信客户端中打开此页面以使用分享功能`);
+            
+            // 实际项目中这里会是微信JS-SDK的调用
+            // wx.onMenuShareTimeline({...}) 或 wx.onMenuShareAppMessage({...})
+        }
+        
+        // 播放视频函数 - 跳转到系统播放器
+        function playVideo() {
+            // 获取当前缩略图的src
+            const currentSrc = videoThumbnail.src;
+            
+            // 根据缩略图选择对应的视频文件
+            let videoUrl = '';
+            if(currentSrc.includes('shipin1.png') || currentSrc.includes('shipin2.png')) {
+                videoUrl = videoThumbnail.getAttribute('data-video-1');
+            } else if(currentSrc.includes('shipin3.png') || currentSrc.includes('shipin4.png')) {
+                videoUrl = videoThumbnail.getAttribute('data-video-2');
+            }
+            
+            if(videoUrl) {
+                // 创建一个隐藏的视频元素来播放视频
+                const videoElement = document.createElement('video');
+                videoElement.style.position = 'fixed';
+                videoElement.style.top = '0';
+                videoElement.style.left = '0';
+                videoElement.style.width = '100%';
+                videoElement.style.height = '100%';
+                videoElement.style.zIndex = '9999';
+                videoElement.style.display = 'none';
+                videoElement.controls = true;
+                videoElement.src = videoUrl;
+                
+                // 添加到页面
+                document.body.appendChild(videoElement);
+                
+                // 播放视频
+                videoElement.play();
+                
+                // 播放开始后立即全屏播放
+                if (videoElement.requestFullscreen) {
+                    videoElement.requestFullscreen();
+                } else if (videoElement.mozRequestFullScreen) { /* Firefox */
+                    videoElement.mozRequestFullScreen();
+                } else if (videoElement.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
+                    videoElement.webkitRequestFullscreen();
+                } else if (videoElement.msRequestFullscreen) { /* IE/Edge */
+                    videoElement.msRequestFullscreen();
+                }
+                
+                // 监听播放结束事件，移除视频元素
+                videoElement.addEventListener('ended', function() {
+                    document.body.removeChild(videoElement);
+                });
+                
+                // 监听错误事件，移除视频元素
+                videoElement.addEventListener('error', function() {
+                    document.body.removeChild(videoElement);
+                });
+            } else {
+                console.error('未找到对应的视频文件');
+            }
+        }
+        
+        // 刷新缩略图和标题
+        function refreshThumbnailAndTitle() {
+            // 随机选择视频缩略图
+            const randomIndex = Math.floor(Math.random() * videoThumbnails.length);
+            videoThumbnail.src = videoThumbnails[randomIndex];
+            
+            // 设置对应的视频标题
+            let titleText = videoTitles[randomIndex];
+            if(titleText.length > 10) {
+                titleText = titleText.substring(0, 10) + '...';
+            }
+            videoTitle.textContent = titleText;
+        }
+        
+        // 显示弹窗的函数
+        function showPopup() {
+            // 显示遮罩
+            overlay.style.display = 'block';
+            
+            // 显示弹窗图片
+            tanchuangImg.style.display = 'block';
+            
+            // 随机选择视频缩略图
+            const randomIndex = Math.floor(Math.random() * videoThumbnails.length);
+            videoThumbnail.src = videoThumbnails[randomIndex];
+            
+            // 设置对应的视频标题
+            let titleText = videoTitles[randomIndex];
+            if(titleText.length > 10) {
+                titleText = titleText.substring(0, 10) + '...';
+            }
+            videoTitle.textContent = titleText;
+            
+            // 获取弹窗图片的位置信息
+            const tanchuangRect = tanchuangImg.getBoundingClientRect();
+            
+            // 计算视频缩略图容器的位置（tanchuang图片水平居中再往下移动100像素）
+            const topPosition = tanchuangRect.top + 100; // 从tanchuang图片位置往下移100px
+            const leftPosition = tanchuangRect.left + (tanchuangRect.width - 135) / 2; // 水平居中于tanchuang图片
+            
+            videoContainer.style.top = topPosition + 'px';
+            videoContainer.style.left = leftPosition + 'px';
+            videoContainer.style.display = 'block';
+            
+            // 显示播放按钮
+            playButton.style.display = 'block';
+            
+            // 计算视频标题的位置（位于缩略图下方20像素，屏幕居中对齐）
+            videoTitle.style.top = (topPosition + 135 + 20) + 'px'; // 缩略图顶部 + 缩略图高度 + 间距
+            videoTitle.style.left = '50%'; // 屏幕居中
+            videoTitle.style.transform = 'translateX(-50%)'; // 屏幕居中
+            videoTitle.style.display = 'block';
+            
+            // 显示弹窗按钮，位置已通过CSS设定
+            tanchuanganniuImg.style.display = 'block';
+            
+            // 开始弹窗按钮动画
+            animateTanchuanganniu();
+        }
+        
+        // 隐藏弹窗的函数
+        function hidePopup() {
+            overlay.style.display = 'none';
+            tanchuangImg.style.display = 'none';
+            tanchuanganniuImg.style.display = 'none';
+            videoContainer.style.display = 'none';
+            playButton.style.display = 'none';
+            videoTitle.style.display = 'none';
+        }
+        
+        // 处理button图片点击事件
+        function handleButtonClick() {
+            // 添加点击反馈效果，增加20%的白色（通过增加亮度和添加白色遮罩效果）
+            gsap.to(buttonImg, {
+                duration: 0.3,                  // 0.3秒完成
+                scale: 1.05,                    // 保持放大状态（与动画一致）
+                filter: "brightness(1.2) saturate(1.5)", // 增加亮度和饱和度，模拟增加白色的效果
+                ease: "power2.out",
+                yoyo: false,
+                repeat: 0
+            });
+            
+            // 短暂恢复原状后显示弹窗
+            setTimeout(() => {
+                gsap.to(buttonImg, {
+                    duration: 0.3,
+                    scale: 1,
+                    filter: "brightness(1) saturate(1)",
+                    ease: "power2.out",
+                    onComplete: showPopup  // 完成后显示弹窗
+                });
+            }, 300);
+        }
+        
+        // 绑定缩略图点击事件
+        videoContainer.addEventListener('click', playVideo);
+        
+        // 绑定弹窗按钮点击事件
+        tanchuanganniuImg.addEventListener('click', refreshThumbnailAndTitle);
+        
+        // 绑定button图片点击事件
+        buttonImg.addEventListener('click', handleButtonClick);
+        
+        // 绑定遮罩点击事件，点击遮罩关闭弹窗
+        overlay.addEventListener('click', function() {
+            hidePopup();
+            hideShareModal();
+        });
+        
+        // 绑定分享弹窗事件
+        shareFriend.addEventListener('click', function() {
+            triggerWechatShare('好友');
+            hideShareModal();
+        });
+        
+        shareMoments.addEventListener('click', function() {
+            triggerWechatShare('朋友圈');
+            hideShareModal();
+        });
+        
+        shareCancel.addEventListener('click', hideShareModal);
+        
+        // 监听窗口大小变化，确保页面占满视口
+        window.addEventListener('resize', function() {
+            // 在微信浏览器中，当从系统播放器返回时，重新绘制页面
+            setTimeout(function() {
+                // 重新应用背景图以确保完全填充
+                document.body.style.backgroundImage = 'url("./bg.png")';
+                document.body.style.backgroundSize = 'cover';
+                document.body.style.backgroundPosition = 'center';
+            }, 300);
+        });
+        
+        // 开始tv图片动画
+        animateTv();
+        
+        // 开始love图片动画
+        animateLove();
+        
+        // 开始button图片动画
+        animateButton();
+    </script>
+</body>
+</html>
